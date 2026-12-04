@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Спряжение — Румынский</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .vrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .vrow a.v { font-weight: 700; text-decoration: none; }
+  .vrow .ru { color: var(--muted); font-size: .9rem; }
+  .vrow .forms { grid-column: 1 / -1; font-size: .88rem; color: var(--muted); }
+  .badge-ok { color: #1f8a4c; font-weight: 700; font-size: .85rem; white-space: nowrap; }
+  .badge-no { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  .steps { counter-reset: st; padding-left: 0; list-style: none; }
+  .steps li { counter-increment: st; margin: 6px 0; }
+  .steps li::before { content: counter(st) ". "; font-weight: 700; color: var(--accent); }
+  .learn-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 4px; }
+  .tense-grid { display: grid; gap: 10px; }
+</style>
+</head>
+<body style="--accent:#2a8a6a">
+<header class="top">
+  <a class="home" id="back" href="index.html">← Курс</a>
+  <nav class="toc" id="toc"></nav>
+  <div class="score"><span id="score"></span><div class="bar"><i id="bar"></i></div></div>
+</header>
+
+<main>
+  <div class="hero">
+    <span class="num" id="kicker">Отдельный раздел · параллельно урокам</span>
+    <h1 id="title">Спряжение</h1>
+    <p id="intro"></p>
+    <div class="lead-links" id="links"></div>
+  </div>
+  <div id="body"></div>
+
+  <section id="practice" class="block hidden">
+    <div class="practice-head">
+      <h2>Упражнения</h2>
+      <button id="reset-all" class="link" type="button">Сбросить всё</button>
+    </div>
+    <div id="practice-list"></div>
+  </section>
+  <div id="after"></div>
+  <nav class="pager" id="pager"></nav>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/verbs.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const P = new URLSearchParams(location.search);
+  const t = P.get('t'), vInf = P.get('v'), g = P.get('g');
+  const TENSES = COURSE.TENSES;
+  const V = COURSE.verbList;
+  const GROUPS = COURSE.VERB_GROUPS || [];
+  const tense = TENSES.find((x) => x[0] === t);
+  const learnedSet = (tt) => new Set(COURSE.learned()[tt] || []);
+  const forms = (v, tt) => COURSE.conjugate(v, tt);
+  const labels = (tt) => COURSE.personLabels(tt);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const usesGroups = (tt) => tt === 'pres' || tt === 'subj' || tt === 'impf' || tt === 'imp' || tt === 'mmcp';
+  const say = (text) => { Speech.cancel(); Speech.speak(text, 'ro-RO'); };
+
+  /* highlight what changes: the ending after the part all forms share (aux words for compound tenses) */
+  function marked(list, tt) {
+    const strip = (f) => f.replace(/^(să|o să|nu) /, '');
+    const core = list.map(strip);
+    const simple = core.every((f) => !f.includes(' '));
+    if (!simple) return list.map((f) => f.replace(/^(\S+(?: fi)?) /, (m, a) => `<span class="end">${esc(a)}</span> `));
+    let p = core[0];
+    for (const f of core) while (!f.startsWith(p)) p = p.slice(0, -1);
+    return list.map((f, i) => {
+      const pre = f.slice(0, f.length - core[i].length);
+      return esc(pre) + esc(core[i].slice(0, p.length)) + `<span class="end">${esc(core[i].slice(p.length))}</span>`;
+    });
+  }
+
+  function table(v, tt) {
+    const fs = forms(v, tt);
+    if (!fs) return '<p class="note">Для этого глагола нет таких форм.</p>';
+    const m = marked(fs, tt);
+    const rows = labels(tt).map(([p, pru], i) => {
+      const ru = tt === 'pres' && v.ruForms ? `${COURSE.PERSONS_RU[i]} ${v.ruForms[i]}` : pru;
+      return `<tr><th>${esc(p)}</th><td><button class="say" type="button" data-say="${esc(tt === 'imp' ? fs[i] : p.split('/')[0] + ' ' + fs[i])}">🔊</button>${m[i]}</td><td class="ru">${esc(ru)}</td></tr>`;
+    });
+    return `<table class="conj"><tbody>${rows.join('')}</tbody></table>`;
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.say[data-say]');
+    if (b) say(b.dataset.say);
+  });
+
+  /* ---------- 1. overview: tenses ---------- */
+  if (!tense) {
+    $('score').parentNode.remove();
+    $('intro').innerHTML = `Здесь глаголы учатся <b>целиком</b>: сначала вся таблица времени (eu, tu, el/ea, noi, voi, ei/ele),
+      потом упражнения — собрать таблицу по порядку, затем вразбивку, потом сказать её вслух.
+      Когда таблица уверенно получается, нажми «Выучил» — глагол попадёт в <a href="cards.html">карточки</a>,
+      по одной карточке на каждое лицо. Формы — из Wiktionary, не сгенерированы.
+      Глаголы появляются здесь по мере того, как они встречаются в уроках.`;
+    const L = COURSE.learned();
+    $('body').innerHTML = `<div class="plan">${TENSES.map(([id, name, ru, from, ex], i) => {
+      const n = V.filter((v) => forms(v, id)).length;
+      const done = (L[id] || []).length;
+      return `<a class="plan-item" href="conj.html?t=${id}"><div class="n">${i + 1}</div>
+        <div><h3>${esc(name)} <span class="lvl">с урока ${from}</span></h3><p>${esc(ru)} — <i>${esc(ex)}</i></p></div>
+        <div class="meta">${done} / ${n}<div class="bar"><i style="width:${n ? done / n * 100 : 0}%"></i></div></div></a>`;
+    }).join('')}</div>`;
+    return;
+  }
+
+  const [tid, tname, tru, tfrom] = tense;
+  document.title = `${tname} — Спряжение`;
+  $('back').href = vInf || g ? `conj.html?t=${tid}` : 'conj.html';
+  $('back').textContent = vInf || g ? `← ${tname}` : '← Спряжение';
+
+  /* ---------- 2. one tense: groups and verbs ---------- */
+  if (!vInf && !g) {
+    $('score').parentNode.remove();
+    $('kicker').textContent = `Спряжение · с урока ${tfrom}`;
+    $('title').textContent = tname;
+    $('intro').textContent = `${tru}. Выбери глагол: таблица → упражнения → «Выучил». Можно учить сразу целую группу.`;
+    const L = learnedSet(tid);
+    const verbs = V.filter((v) => forms(v, tid));
+    const row = (v) => {
+      const fs = forms(v, tid);
+      return `<div class="vrow"><div><a class="v" href="conj.html?t=${tid}&v=${encodeURIComponent(v.inf)}">${esc(v.inf)}</a>
+        <span class="ru">— ${esc(v.ru)}${v.lesson != null ? ` · урок ${v.lesson}` : ''}</span></div>
+        <span class="${L.has(v.inf) ? 'badge-ok' : 'badge-no'}">${L.has(v.inf) ? '✔ в карточках' : 'не выучен'}</span>
+        <div class="forms">${esc(fs.slice(0, 3).join(', '))}…</div></div>`;
+    };
+    let html = '';
+    if (usesGroups(tid)) {
+      for (const [gid, gname] of GROUPS) {
+        const list = verbs.filter((v) => v.group === gid);
+        if (!list.length) continue;
+        const done = list.filter((v) => L.has(v.inf)).length;
+        html += `<section class="block"><h2>${esc(gname)}</h2>
+          <p><a class="pill" href="conj.html?t=${tid}&g=${gid}">Учить всю группу (${list.length})</a> <span class="note">выучено ${done} / ${list.length}</span></p>
+          ${list.map(row).join('')}</section>`;
+      }
+    } else {
+      html = `<section class="block"><p><a class="pill" href="conj.html?t=${tid}&g=all">Тренировать все глаголы вместе</a></p>${verbs.map(row).join('')}</section>`;
+    }
+    $('body').innerHTML = html || '<p>Глаголов пока нет — они появятся с уроками.</p>';
+    $('links').innerHTML = `<a class="pill" href="cards.html?src=c-${tid}">🃏 Карточки: ${esc(tname)} (выученные)</a>`;
+    return;
+  }
+
+  /* ---------- 3. one verb, or a whole group: table → drills → learned ---------- */
+  const verbs = vInf ? V.filter((v) => v.inf === vInf)
+    : V.filter((v) => forms(v, tid) && (g === 'all' || v.group === g));
+  if (!verbs.length) { location.replace(`conj.html?t=${tid}`); return; }
+  const one = verbs.length === 1;
+  const v0 = verbs[0];
+  $('kicker').textContent = `${tname} · ${tru}`;
+  $('title').textContent = one ? `${v0.inf} — ${v0.ru}` : (GROUPS.find((x) => x[0] === g) || ['', 'Все глаголы'])[1];
+  $('intro').innerHTML = one
+    ? 'Шаг 1 — прочитай и прослушай таблицу, обрати внимание на выделенные окончания. Шаг 2 — упражнения ниже. Шаг 3 — «Выучил».'
+    : `Сначала таблицы всех ${verbs.length} глаголов группы, затем общие упражнения.`;
+  $('toc').innerHTML = '<a href="#body">Таблица</a><a href="#practice">Упражнения</a>';
+
+  $('body').innerHTML = verbs.map((v) => `<section class="block">
+      <h2>${one ? 'Таблица' : `<a href="conj.html?t=${tid}&v=${encodeURIComponent(v.inf)}">${esc(v.inf)}</a> — ${esc(v.ru)}`}</h2>
+      ${table(v, tid)}
+      <button class="btn" type="button" data-play="${esc(v.inf)}">▶ Слушать всю таблицу</button>
+      ${one && v.part ? `<p class="note">Причастие: <b>${esc(v.part)}</b>${v.ger ? ` · герундий: <b>${esc(v.ger)}</b>` : ''}</p>` : ''}
+    </section>`).join('');
+  $('body').querySelectorAll('[data-play]').forEach((b) => {
+    b.onclick = () => {
+      const v = verbs.find((x) => x.inf === b.dataset.play);
+      const fs = forms(v, tid);
+      Speech.cancel();
+      labels(tid).forEach(([p], i) => Speech.speak(tid === 'imp' ? fs[i] : `${p.split('/')[0]} ${fs[i]}`, 'ro-RO', 0.85));
+    };
+  });
+
+  /* exercises, generated from the table */
+  const items = { seq: [], mix: [], ru: [], say: [] };
+  for (const v of verbs) {
+    const fs = forms(v, tid);
+    const lab = labels(tid);
+    const uniq = [...new Set(fs)];
+    const opts = (right) => shuffle([right, ...shuffle(uniq.filter((f) => f !== right)).slice(0, 2)]);
+    lab.forEach(([p, pru], i) => {
+      const who = tid === 'imp' ? `(${pru})` : p.split('/')[0];
+      items.seq.push({ q: `${v.inf} · ${who} ___`, opts: opts(fs[i]), a: fs[i], say: tid === 'imp' ? fs[i] : `${p.split('/')[0]} ${fs[i]}` });
+    });
+    lab.forEach(([p, pru], i) => {
+      const ru = tid === 'pres' && v.ruForms ? `${COURSE.PERSONS_RU[i]} ${v.ruForms[i]}` : `${pru} · ${v.ru}`;
+      items.ru.push({ q: `${ru} → ___`, hint: tname, opts: opts(fs[i]), a: fs[i], say: fs[i] });
+      items.mix.push({ q: `${tid === 'imp' ? `(${pru}) ` : p.split('/')[0] + ' '}___ (${v.inf})`, opts: opts(fs[i]), a: fs[i], say: tid === 'imp' ? fs[i] : `${p.split('/')[0]} ${fs[i]}` });
+    });
+    items.say.push({ q: `${v.inf} — ${v.ru}: ${tname}, все формы`, a: lab.map(([p], i) => (tid === 'imp' ? fs[i] : `${p.split('/')[0]} ${fs[i]}`)).join(' · ') });
+  }
+  const sets = [
+    { id: 'seq', type: 'choice', title: 'Собери таблицу по порядку', help: 'Лица идут по порядку: eu → tu → el/ea → noi → voi → ei/ele. Выбери форму.', items: items.seq },
+    { id: 'mix', type: 'choice', title: 'Вразбивку', help: 'То же, но лица перемешаны.', items: shuffle(items.mix) },
+    { id: 'ru', type: 'choice', title: 'С русского', help: 'Какая румынская форма?', items: shuffle(items.ru) },
+    { id: 'say', type: 'say', title: 'Вся таблица вслух', help: 'Произнеси все формы подряд, открой ответ, честно отметь.', items: items.say },
+  ];
+
+  /* "learned" switch — only after the table and the drills */
+  const L = learnedSet(tid);
+  const allLearned = () => verbs.every((v) => learnedSet(tid).has(v.inf));
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.type = 'button';
+  const label = () => {
+    btn.textContent = allLearned() ? '✔ В карточках — убрать' : (one ? '✔ Выучил — добавить в карточки' : `✔ Выучил всю группу — добавить ${verbs.length} в карточки`);
+    btn.classList.toggle('soft', allLearned());
+  };
+  btn.onclick = () => {
+    const on = !allLearned();
+    verbs.forEach((v) => COURSE.setLearned(tid, v.inf, on));
+    label();
+  };
+  label();
+  const bar = document.createElement('div');
+  bar.className = 'learn-bar';
+  const cardsLink = document.createElement('a');
+  cardsLink.className = 'pill';
+  cardsLink.href = `cards.html?src=c-${tid}`;
+  cardsLink.textContent = '🃏 Карточки этого времени';
+  bar.append(btn, cardsLink);
+  $('after').append(bar);
+
+  const idx = one ? V.filter((v) => forms(v, tid)).findIndex((v) => v.inf === v0.inf) : -1;
+  if (one) {
+    const list = V.filter((v) => forms(v, tid));
+    const prev = list[idx - 1], next = list[idx + 1];
+    $('pager').innerHTML = (prev ? `<a href="conj.html?t=${tid}&v=${encodeURIComponent(prev.inf)}">← ${esc(prev.inf)}</a>` : '') + '<span></span>' +
+      (next ? `<a href="conj.html?t=${tid}&v=${encodeURIComponent(next.inf)}">${esc(next.inf)} →</a>` : '');
+  }
+
+  $('practice').classList.remove('hidden');
+  const key = `C-${tid}-${one ? v0.inf.replace(/\s+/g, '_') : 'g-' + g}`;
+  COURSE.lesson({ id: key, num: 0, title: tname, sets });
+  document.body.dataset.lesson = key;
+  const s = document.createElement('script');
+  s.src = 'assets/lesson.js';
+  document.body.append(s);
+})();
+</script>
+</body>
+</html>

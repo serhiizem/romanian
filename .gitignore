@@ -1,0 +1,4 @@
+sources/*.pdf
+sources/*.txt
+tools/cache/
+__pycache__/

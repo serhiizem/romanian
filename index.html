@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Румынский — интенсивный курс A1 → B2</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div class="hero">
+    <span class="num">Румынский · A1 → B2 · 41 урок</span>
+    <h1>Интенсивный курс румынского</h1>
+    <p>Порядок грамматики и границы уровней — по «Descrierea minimală a limbii române» (Университет Бабеш-Бойяи, Клуж) —
+      описанию уровней, на котором построены учебники RLS и экзамены на сертификат. Тексты и модели упражнений —
+      из учебников для иностранцев (источник указан под каждым текстом), примеры — из Tatoeba.
+      Каждый урок: грамматика → 40+ слов → тексты и диалоги → упражнения → перевод предложений.</p>
+  </div>
+
+  <div class="tools">
+    <a class="tool" href="conj.html" style="--c:#2a8a6a">
+      <h2>🔁 Спряжение</h2>
+      <p>Сначала вся таблица глагола (eu, tu, el, noi, voi, ei) по времени: изучить → собрать → проверить.
+        Выученный глагол попадает в карточки — по одной на каждое лицо.</p>
+    </a>
+    <a class="tool" href="cards.html" style="--c:#2f6fbd">
+      <h2>🃏 Карточки</h2>
+      <p>Слова и предложения по урокам, спряжение выученных глаголов. Трудные — в ★.</p>
+    </a>
+    <a class="tool" href="drive.html" style="--c:#c0602a">
+      <h2>🎧 Аудио-тренажёр</h2>
+      <p>В наушниках, без рук: вопрос по-русски → пауза → ответ по-румынски.</p>
+    </a>
+  </div>
+
+  <h2 style="margin-top:34px">Уроки</h2>
+  <div class="plan" id="plan"></div>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script>
+  const root = document.getElementById('plan');
+  let level = '';
+  for (const l of COURSE.curriculum) {
+    const lv = l.lvl.slice(0, 2);
+    if (lv !== level) {
+      level = lv;
+      const h = document.createElement('h3');
+      h.className = 'group';
+      h.textContent = { A1: 'A1 — начальный', A2: 'A2 — элементарный', B1: 'B1 — пороговый', B2: 'B2 — продвинутый' }[lv];
+      root.append(h);
+    }
+    const id = 'L' + String(l.n).padStart(2, '0');
+    const el = document.createElement('a');
+    el.className = 'plan-item';
+    el.href = 'lesson.html?n=' + l.n;
+    let prog = 'не начат';
+    let pct = 0;
+    {
+      let st = {};
+      try { st = JSON.parse(localStorage.getItem('ro-course:' + id)) || {}; } catch {}
+      const total = +localStorage.getItem('ro-course:' + id + ':total') || 0;
+      const done = Object.keys(st).length;
+      if (total && done) { prog = done >= total ? '✔ пройден' : `${done} / ${total}`; pct = Math.min(100, (done / total) * 100); }
+    }
+    el.innerHTML = `
+      <div class="n">${l.n}</div>
+      <div><h3>${l.title} <span class="lvl">${l.lvl}</span></h3>
+        <p>${l.grammar}</p><p>Тема: ${l.theme} · по учебникам: ${l.src}</p></div>
+      <div class="meta">${prog}<div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    root.append(el);
+  }
+</script>
+</body>
+</html>

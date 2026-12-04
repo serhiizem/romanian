@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок — Румынский</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">← Курс</a>
+  <nav class="toc">
+    <a href="#grammar">Грамматика</a>
+    <a href="#words">Слова</a>
+    <a href="#text">Текст</a>
+    <a href="#practice">Упражнения</a>
+  </nav>
+  <div class="score"><span id="score"></span><div class="bar"><i id="bar"></i></div></div>
+</header>
+
+<main>
+  <div class="hero">
+    <span class="num" id="num"></span>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <div class="lead-links">
+      <a class="pill" data-cards="w">🃏 Слова урока</a>
+      <a class="pill" data-cards="s">🃏 Предложения</a>
+      <a class="pill" data-drive="s">🎧 Аудио-тренажёр</a>
+    </div>
+  </div>
+
+  <section id="grammar" class="block"><h2>Грамматика</h2><div id="grammar-body"></div></section>
+
+  <section id="words" class="block">
+    <h2>Слова урока</h2>
+    <p class="lead">Существительные даны как <b>un tren – două trenuri</b>: un/o + doi/două показывают род, вторая форма — множественное число. Глаголы — инфинитив и форма eu. <a class="src">T</a> — пример из Tatoeba (написан людьми, не сгенерирован). <span id="words-count"></span></p>
+    <div id="words-list"></div>
+  </section>
+
+  <section id="text" class="block">
+    <h2>Текст</h2>
+    <p class="lead">Тексты взяты из учебников — источник под каждым текстом. Прочитай без перевода, потом проверь себя.</p>
+    <div id="text-list"></div>
+    <div id="dialogue-list" style="margin-top:28px"></div>
+  </section>
+
+  <section id="practice" class="block">
+    <div class="practice-head">
+      <h2>Упражнения</h2>
+      <button id="reset-all" class="link" type="button">Сбросить всё</button>
+    </div>
+    <div id="practice-list"></div>
+  </section>
+
+  <nav class="pager" id="pager"></nav>
+</main>
+
+<script src="assets/course.js"></script>
+<script src="data/curriculum.js"></script>
+<script src="data/verbs.js"></script>
+<script>
+(() => {
+  const n = +(new URLSearchParams(location.search).get('n') || 1);
+  const id = 'L' + String(n).padStart(2, '0');
+  const plan = COURSE.curriculum;
+  const meta = plan.find((l) => l.n === n);
+  const colors = ['#2f6fbd', '#8a4fbf', '#c0602a', '#1f8a6c', '#b03a5b', '#5b6abf', '#9a7420'];
+  document.body.style.setProperty('--accent', colors[n % colors.length]);
+  document.body.dataset.lesson = id;
+  const load = (src) => new Promise((ok) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.append(s); });
+
+  load(`data/lesson-${String(n).padStart(2, '0')}.js`).then(() => {
+    const L = COURSE.lessons.find((l) => l.id === id);
+    if (!L) { document.getElementById('title').textContent = 'Урок ещё не готов'; return; }
+    document.title = `Урок ${n} · ${meta.title} — Румынский`;
+    document.getElementById('num').innerHTML = `Урок ${n} · <span class="lvl">${meta.lvl}</span> · ${meta.src || ''}`;
+    document.getElementById('title').textContent = meta.title;
+    document.getElementById('intro').innerHTML = L.intro || meta.grammar;
+    document.getElementById('grammar-body').innerHTML = L.grammar || '';
+    if (!L.text && !L.texts && !L.dialogues) document.getElementById('text').remove();
+    const prev = plan.find((l) => l.n === n - 1), next = plan.find((l) => l.n === n + 1);
+    document.getElementById('pager').innerHTML =
+      (prev ? `<a href="lesson.html?n=${prev.n}">← ${prev.n}. ${prev.title}</a>` : '') + '<span></span>' +
+      (next ? `<a href="lesson.html?n=${next.n}">${next.n}. ${next.title} →</a>` : '');
+    return load('assets/lesson.js');
+  });
+})();
+</script>
+</body>
+</html>
