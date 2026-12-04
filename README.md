@@ -58,9 +58,3 @@ Answer checking ignores case and punctuation but **not** diacritics (casa ≠ ca
 python3 tools/build_lexicon.py kaikki.org-dictionary-Romanian.jsonl   # https://kaikki.org/dictionary/Romanian/
 python3 tools/build_sentences.py <dir with Tatoeba per-language exports>   # ron, rus, eng + ron-rus/ron-eng links
 ```
-
-## Publishing
-
-The quoted texts come from copyrighted textbooks (free PDFs, but all rights reserved). Fine for
-personal study; if you put the course on a public site, keep `sources/` out (see `.gitignore`)
-and consider a private repository.
