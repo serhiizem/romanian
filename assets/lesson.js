@@ -102,8 +102,14 @@
       const list = h('div', { class: 'wlist' });
       for (const [ro, ru, ex, exRu, exSrc] of g.items) {
         n++;
+        const nn = COURSE.noun(ro);
+        const say = nn ? `${nn.sg}, ${nn.pl}` : ro;
+        const head = nn
+          ? [h('span', null, nn.sg), h('span', { class: 'gtag g-' + nn.g, title: 'род' }, nn.gRu),
+             h('span', { class: 'pl' }, h('small', null, 'мн.'), nn.pl)]
+          : [h('span', null, ro)];
         list.append(h('div', { class: 'wrow' },
-          h('div', { class: 'wde' }, speakBtn(ex ? `${ro}. ${ex}` : ro), h('span', null, ro)),
+          h('div', { class: 'wde' }, speakBtn(ex ? `${say}. ${ex}` : say), ...head),
           h('div', { class: 'wru' }, ru),
           ex ? h('div', { class: 'wex' }, h('span', { class: 'ro' }, ex), exRu ? h('span', { class: 'ru' }, ' — ' + exRu) : null, ' ', srcNote(exSrc)) : null,
         ));

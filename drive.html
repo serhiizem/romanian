@@ -221,14 +221,14 @@ COURSE.loadAll().then(() => {
     $('count').textContent = `${pos + 1} / ${deck.length}`;
     $('answer').classList.add('hidden-a');
     $('heard').textContent = ''; $('heard').className = 'heard';
-    $('phase').textContent = ruFirst ? 'Переведи на немецкий' : 'Переведи на русский';
+    $('phase').textContent = ruFirst ? 'Переведи на румынский' : 'Переведи на русский';
     $('prompt').innerHTML = ruFirst ? esc(c.ru) : esc(c.ro);
     $('answer').innerHTML = ruFirst ? roHtml(c) : esc(c.ru) + (c.gov || c.forms ? `<div>${roHtml(c)}</div>` : '');
     setMeta(ruFirst ? c.ru : c.ro);
     timer(0);
 
     if (ruFirst) await Speech.speak(c.ru, 'ru-RU', 1);
-    else await Speech.speak(c.ro, 'ro-RO', opt.rate);
+    else await Speech.speak(c.sayRo, 'ro-RO', opt.rate);
     if (!alive()) return;
 
     const pauseMs = Math.min(14000, Math.max(2500, (1500 + 550 * words(ruFirst ? c.sayRo : c.ru)) * opt.pause));
@@ -337,7 +337,7 @@ COURSE.loadAll().then(() => {
       const t = setTimeout(fin, ms + 2500);
       rec.onresult = (e) => {
         const alts = [...e.results[0]].map((r) => r.transcript);
-        const best = alts.map((a) => [a, similarity(a, c.ro)]).sort((p, q) => q[1] - p[1])[0];
+        const best = alts.map((a) => [a, similarity(a, c.sayRo)]).sort((p, q) => q[1] - p[1])[0];
         const ok = best[1] >= 0.75;
         $('heard').textContent = `🎤 «${best[0]}»`;
         $('heard').className = 'heard ' + (ok ? 'good' : 'bad');

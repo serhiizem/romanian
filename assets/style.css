@@ -295,7 +295,19 @@ table.rule.small th, table.rule.small td { padding: 7px 10px; }
   display: grid; grid-template-columns: minmax(200px, 1.1fr) minmax(140px, 1fr); gap: 2px 16px;
   padding: 8px 4px; border-bottom: 1px solid var(--line); align-items: baseline;
 }
-.wde { font-weight: 700; display: flex; align-items: baseline; gap: 2px; }
+.wde { font-weight: 700; display: flex; align-items: baseline; gap: 2px; flex-wrap: wrap; }
+/* noun: gender tag + plural (instead of "un tren – două trenuri") */
+.gtag { font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 6px; align-self: center; }
+.g-m { background: #dce9fb; color: #1d4f91; }
+.g-f { background: #fbe0e4; color: #9a2238; }
+.g-n { background: #dff3e4; color: #1f6b3a; }
+@media (prefers-color-scheme: dark) {
+  .g-m { background: #1f3550; color: #9cc4f5; }
+  .g-f { background: #4a2229; color: #f2a5b2; }
+  .g-n { background: #1d3a27; color: #8fd8a6; }
+}
+.pl { color: var(--muted); font-weight: 400; margin-left: 10px; }
+.pl small { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; margin-right: 4px; }
 .wru { color: var(--accent); }
 .wex { grid-column: 1 / -1; font-size: .9rem; color: var(--muted); padding-left: 30px; }
 .wex .de { color: var(--text); font-weight: 400; }

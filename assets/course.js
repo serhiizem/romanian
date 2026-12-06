@@ -95,13 +95,24 @@ window.COURSE = (() => {
     localStorage.setItem(LS + 'conj:learned', JSON.stringify(l));
   }
 
+  /* Nouns are stored as "un tren – două trenuri" (un/o + doi/două encode the gender; tools/check.py
+     verifies them) but shown as "un tren (ср.), мн. trenuri": the numeral "two" is never displayed. */
+  const GENDER = { undoi: ['m', 'м.'], odouă: ['f', 'ж.'], undouă: ['n', 'ср.'] };
+  function noun(ro) {
+    const m = /^(un|o) (.+?) – (doi|două) (.+)$/.exec(ro);
+    const g = m && GENDER[m[1] + m[3]];
+    return g ? { sg: `${m[1]} ${m[2]}`, pl: m[4], g: g[0], gRu: g[1] } : null;
+  }
+
   function card(o) {
-    o.id = o.k + '|' + o.ro + (o.t ? '|' + o.t : '');
+    o.id = o.k + '|' + o.ro + (o.t ? '|' + o.t : '');  /* id keeps the stored form: progress survives */
+    const n = o.k === 'w' && noun(o.ro);
+    if (n) { o.ro = `${n.sg} (${n.gRu}), мн. ${n.pl}`; o.sayRo = `${n.sg}, ${n.pl}`; }
     o.full = o.ro;
     o.cueRo = o.k === 'c' ? 'перевод?' : '';
     o.cueRu = o.k === 'w' && /^(un|o) /.test(o.ro) ? 'с артиклем и мн. числом'
       : o.k === 'w' && /^a /.test(o.ro) ? 'инфинитив (форма eu)' : o.k === 'c' ? 'форма глагола?' : '';
-    o.sayRo = o.ro;
+    o.sayRo = o.sayRo || o.ro;
     return o;
   }
 
@@ -142,7 +153,7 @@ window.COURSE = (() => {
 
   return {
     KINDS, KIND_NAMES, SECTIONS, VERB_SECTIONS: [], TENSES, PERSONS, PERSONS_RU, LS,
-    conjugate, personLabels, learned, setLearned: (t, inf, on) => { setLearned(t, inf, on); all = null; },
+    conjugate, personLabels, learned, noun, setLearned: (t, inf, on) => { setLearned(t, inf, on); all = null; },
     sectionInfo(id) { return SECTIONS.find((s) => s[0] === id); },
     lessons, curriculum, verbList,
     lesson(L) { lessons.push(L); all = null; },

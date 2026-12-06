@@ -39,7 +39,9 @@ sources/            local copies of the textbooks for checking (not to be publis
 3. Write `data/lesson-NN.js` (same shape as lesson-01):
    - `words`: groups of `[romanian, russian, example, example translation, 'T<tatoeba id>']`.
      Nouns as `un tren – două trenuri` / `o casă – două case` / `un om – doi oameni`
-     (the article + doi/două encode the gender); verbs as `a lucra (lucrez)`;
+     (the article + doi/două encode the gender and check.py verifies it). This is storage only:
+     pages show it as `un tren [ср.] мн. trenuri` (`COURSE.noun` in assets/course.js), never
+     with the numeral. Verbs as `a lucra (lucrez)`;
      adjectives as `frumos, frumoasă`. At least 40 words.
    - `texts` / `dialogues`: copied from a textbook, with `src: ['md1', 'урок 2.1, упр. 1']`.
    - `sets`: `choice` (`q` with one `___`, `opts`, `a`), `order` (`words`, `a`), `say`.
