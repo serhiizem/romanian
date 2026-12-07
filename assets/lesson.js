@@ -28,7 +28,10 @@
   }
 
   /* ---------- speech ---------- */
-  const say = (text, lang = 'ro-RO') => { Speech.cancel(); Speech.speak(text, lang); };
+  const say = (text, lang = 'ro-RO') => {
+    Speech.cancel();
+    Array.isArray(text) ? Speech.speakSeq(text, lang) : Speech.speak(text, lang);
+  };
   const speakBtn = (text, lang) =>
     h('button', { class: 'say', type: 'button', title: 'Послушать', 'aria-label': 'Послушать', onclick: () => say(text, lang) }, '🔊');
 
@@ -109,7 +112,7 @@
              h('span', { class: 'pl' }, h('small', null, 'мн.'), nn.pl)]
           : [h('span', null, ro)];
         list.append(h('div', { class: 'wrow' },
-          h('div', { class: 'wde' }, speakBtn(ex ? `${say}. ${ex}` : say), ...head),
+          h('div', { class: 'wde' }, speakBtn(ex ? [say, ex] : say), ...head),
           h('div', { class: 'wru' }, ru),
           ex ? h('div', { class: 'wex' }, h('span', { class: 'ro' }, ex), exRu ? h('span', { class: 'ru' }, ' — ' + exRu) : null, ' ', srcNote(exSrc)) : null,
         ));

@@ -248,7 +248,7 @@ COURSE.loadAll().then(() => {
       await Speech.speak(c.ru, 'ru-RU', 1);
       if ((c.gov || c.forms) && alive()) await Speech.speak(c.sayRo, 'ro-RO', opt.rate);
     }
-    if (opt.examples && c.ex && alive()) { await wait(300); await Speech.speak(c.ex, 'ro-RO', opt.rate); }
+    if (opt.examples && c.ex && alive()) { await wait(900); await Speech.speak(c.ex, 'ro-RO', opt.rate); }
     if (alive()) await wait(900);
   }
 

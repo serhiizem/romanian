@@ -238,7 +238,7 @@ COURSE.loadAll().then(() => {
     if (!deck.length) return;
     const { c } = deck[pos];
     Speech.cancel();
-    Speech.speak(c.sayRo + (c.ex ? ' ' + c.ex : ''), 'ro-RO');
+    Speech.speakSeq([c.sayRo, c.ex], 'ro-RO');
   }
 
   function flip() {

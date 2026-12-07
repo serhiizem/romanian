@@ -214,6 +214,8 @@ window.Speech = (() => {
     .replace(/\s+/g, ' ')
     .trim();
 
+  let gen = 0;  /* bumped by cancel() and each speakSeq() */
+
   /* Resolves when the utterance ends (or fails); a timer guards against a missing 'end'. */
   function speak(text, lang = 'ro-RO', rate = 0.9) {
     return new Promise((resolve) => {
@@ -235,7 +237,16 @@ window.Speech = (() => {
   return {
     ok,
     speak,
-    cancel() { if (ok) speechSynthesis.cancel(); },
+    cancel() { gen++; if (ok) speechSynthesis.cancel(); },
+    /* several parts with a real pause between them (word … example); a later cancel() stops the rest */
+    async speakSeq(parts, lang = 'ro-RO', gap = 900) {
+      const my = ++gen;
+      for (const [i, t] of parts.filter(Boolean).entries()) {
+        if (my !== gen) return;
+        if (i) { await new Promise((r) => setTimeout(r, gap)); if (my !== gen) return; }
+        await speak(t, lang);
+      }
+    },
     has(lang) { return !!pick(lang); },
     voices(lang) { return voices.filter((v) => norm(v.lang).startsWith(lang)); },
     setVoice(lang, name) { localStorage.setItem('ro-course:voice:' + lang, name); },
