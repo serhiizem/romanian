@@ -40,6 +40,10 @@ details.filters > summary { cursor: pointer; color: var(--muted); font-size: .9r
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .seg .chip { border: 0; border-radius: 0; }
 
+/* a card dragged to the right must not widen the page (phones then jump/zoom),
+   and a right swipe must not trigger the browser's "back" gesture */
+html, body { overscroll-behavior-x: none; }
+main { overflow-x: clip; }
 .stage { perspective: 1200px; margin-top: 4px; touch-action: pan-y; }
 .stage.snap { transition: transform .2s ease-out; }
 .card {
